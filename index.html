@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Event Schedule</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #333;
+            color: #fff;
+            padding: 1em 0;
+            text-align: center;
+        }
+
+        h1, h2 {
+            color: #333;
+        }
+
+        main {
+            padding: 20px;
+            max-width: 960px;
+            margin: auto;
+        }
+
+        #search-filter {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #categorySearch {
+            width: 80%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        #schedule {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .talk-card {
+            background-color: #e9e9e9;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .talk-card h3 {
+            margin-top: 0;
+            color: #0056b3;
+        }
+
+        .talk-card p {
+            margin: 5px 0;
+        }
+
+        .talk-card .speakers, .talk-card .category {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .talk-card .duration {
+            font-weight: bold;
+        }
+
+        .lunch-break {
+            background-color: #f0ad4e;
+            color: #fff;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Tech Talks Event</h1>
+        <p>A day filled with insightful technical discussions.</p>
+    </header>
+
+    <main>
+        <section id="search-filter">
+            <input type="text" id="categorySearch" placeholder="Search by category...">
+        </section>
+
+        <section id="schedule">
+            <h2>Schedule</h2>
+            <div id="talks-container">
+                <!-- Talks will be dynamically loaded here by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Tech Talks Event</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const talksData = [
+                {
+                    title: 'The Future of AI in Software Development',
+                    speakers: ['Dr. Alice Smith'],
+                    category: ['Artificial Intelligence', 'Software Engineering'],
+                    duration: 60,
+                    description: 'An in-depth look at how AI is transforming the software development lifecycle, from code generation to automated testing.'
+                },
+                {
+                    title: 'Mastering Modern JavaScript Frameworks',
+                    speakers: ['Bob Johnson'],
+                    category: ['Web Development', 'JavaScript'],
+                    duration: 60,
+                    description: 'Explore the latest trends and best practices in popular JavaScript frameworks like React, Vue, and Angular.'
+                },
+                {
+                    title: 'Cloud Native Architectures with Kubernetes',
+                    speakers: ['Charlie Brown', 'Diana Prince'],
+                    category: ['Cloud Computing', 'DevOps', 'Kubernetes'],
+                    duration: 60,
+                    description: 'A practical guide to building and deploying scalable applications using Kubernetes in a cloud-native environment.'
+                },
+                {
+                    title: 'Cybersecurity Essentials for Developers',
+                    speakers: ['Eve Adams'],
+                    category: ['Cybersecurity', 'Software Engineering'],
+                    duration: 60,
+                    description: 'Learn fundamental cybersecurity principles and best practices to write more secure code and protect your applications.'
+                },
+                {
+                    title: 'Data Science and Machine Learning Pipelines',
+                    speakers: ['Frank White'],
+                    category: ['Data Science', 'Machine Learning'],
+                    duration: 60,
+                    description: 'Building robust and efficient data pipelines for machine learning models, from data ingestion to deployment.'
+                },
+                {
+                    title: 'Blockchain Beyond Cryptocurrencies',
+                    speakers: ['Grace Hoppr', 'Heidi Lamarr'],
+                    category: ['Blockchain', 'Distributed Systems'],
+                    duration: 60,
+                    description: 'Discover the diverse applications of blockchain technology beyond digital currencies, including supply chain and identity management.'
+                }
+            ];
+
+            const eventStartTime = new Date();
+            eventStartTime.setHours(10, 0, 0, 0); // Set start time to 10:00 AM
+
+            const transitionDuration = 10; // minutes
+            const lunchDuration = 60; // minutes
+            const talkDuration = 60; // minutes
+
+            const talksContainer = document.getElementById('talks-container');
+            const categorySearch = document.getElementById('categorySearch');
+
+            let currentSchedule = [];
+
+            function formatTime(date) {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function calculateSchedule() {
+                let currentTime = new Date(eventStartTime);
+                let schedule = [];
+
+                for (let i = 0; i < talksData.length; i++) {
+                    const talk = talksData[i];
+                    const talkStartTime = new Date(currentTime);
+                    const talkEndTime = new Date(currentTime.getTime() + talkDuration * 60 * 1000);
+
+                    schedule.push({
+                        type: 'talk',
+                        id: i,
+                        startTime: formatTime(talkStartTime),
+                        endTime: formatTime(talkEndTime),
+                        details: talk
+                    });
+
+                    currentTime = new Date(talkEndTime);
+
+                    // Add lunch break after the 3rd talk
+                    if (i === 2) {
+                        const lunchStartTime = new Date(currentTime);
+                        const lunchEndTime = new Date(currentTime.getTime() + lunchDuration * 60 * 1000);
+                        schedule.push({
+                            type: 'break',
+                            name: 'Lunch Break',
+                            startTime: formatTime(lunchStartTime),
+                            endTime: formatTime(lunchEndTime),
+                            duration: lunchDuration
+                        });
+                        currentTime = new Date(lunchEndTime);
+                    }
+
+                    // Add transition after each talk/break, except the last talk
+                    if (i < talksData.length - 1 || i === 2) { // i === 2 means after lunch break
+                        const transitionStartTime = new Date(currentTime);
+                        const transitionEndTime = new Date(currentTime.getTime() + transitionDuration * 60 * 1000);
+                        schedule.push({
+                            type: 'transition',
+                            startTime: formatTime(transitionStartTime),
+                            endTime: formatTime(transitionEndTime),
+                            duration: transitionDuration
+                        });
+                        currentTime = new Date(transitionEndTime);
+                    }
+                }
+                return schedule;
+            }
+
+            function renderSchedule(filterCategory = '') {
+                talksContainer.innerHTML = '';
+                currentSchedule = calculateSchedule();
+
+                currentSchedule.forEach(item => {
+                    if (item.type === 'talk') {
+                        const talk = item.details;
+                        const talkCategoryLowercase = talk.category.map(cat => cat.toLowerCase());
+                        if (filterCategory === '' || talkCategoryLowercase.includes(filterCategory.toLowerCase())) {
+                            const talkCard = document.createElement('div');
+                            talkCard.classList.add('talk-card');
+                            talkCard.innerHTML = `
+                                <h3>${item.startTime} - ${item.endTime}: ${talk.title}</h3>
+                                <p class="speakers"><strong>Speakers:</strong> ${talk.speakers.join(', ')}</p>
+                                <p class="category"><strong>Category:</strong> ${talk.category.join(', ')}</p>
+                                <p class="duration"><strong>Duration:</strong> ${talk.duration} minutes</p>
+                                <p class="description">${talk.description}</p>
+                            `;
+                            talksContainer.appendChild(talkCard);
+                        }
+                    } else if (item.type === 'break') {
+                        const breakCard = document.createElement('div');
+                        breakCard.classList.add('lunch-break');
+                        breakCard.innerHTML = `
+                            <h3>${item.startTime} - ${item.endTime}: ${item.name}</h3>
+                            <p>Duration: ${item.duration} minutes</p>
+                        `;
+                        talksContainer.appendChild(breakCard);
+                    } else if (item.type === 'transition') {
+                        // Optionally display transitions or just let them pass
+                        // For a cleaner UI, we might not display explicit transition blocks unless requested
+                    }
+                });
+            }
+
+            categorySearch.addEventListener('keyup', (event) => {
+                renderSchedule(event.target.value);
+            });
+
+            // Initial render
+            renderSchedule();
+        });
+    </script>
+</body>
+</html>
